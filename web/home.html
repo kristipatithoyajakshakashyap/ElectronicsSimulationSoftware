@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenBench — 3D electronics bench and circuit simulator</title>
+<meta name="description" content="Build, wire, code and simulate Arduino, ESP32 and Raspberry Pi circuits on a realistic 3D bench.">
+<!--STYLE-->
+<style>
+  .hero { padding: 72px 0 56px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.02fr 1.1fr; gap: 48px; align-items: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--accent); background: var(--accent-bg); padding: 6px 12px; border-radius: 999px; letter-spacing: .02em; }
+  .hero h1 { font-size: clamp(36px, 5vw, 56px); margin: 18px 0 16px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p.lead { font-size: 18px; color: var(--muted); max-width: 540px; margin: 0 0 28px; }
+  .hero .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero .stats { display: flex; gap: 32px; margin-top: 36px; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 26px; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .shot { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--panel); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .art { line-height: 0; }
+  .art svg { display: block; width: 100%; height: auto; }
+  .flow { animation: flow 1.1s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -34; } }
+  .led-glow { animation: blink 2s steps(1) infinite; }
+  .led-body { animation: blinkBody 2s steps(1) infinite; }
+  .led-l { animation: blink 2s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes blinkBody { 50% { fill: #a8352d; } }
+  .callout { animation: pop .5s ease both; }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { .flow, .led-glow, .led-body, .led-l, .callout { animation: none; } }
+
+  .editor { border-radius: 16px; overflow: hidden; border: 1px solid #2b3038; background: #15181c; box-shadow: var(--shadow); color: #d6dbe1; }
+  .ed-top { display: flex; align-items: center; gap: 4px; padding: 8px 10px; background: #1c2025; border-bottom: 1px solid #2b3038; font-size: 13px; }
+  .ed-top .tab { padding: 6px 12px; border-radius: 7px; color: #8e969f; font-family: var(--mono); font-size: 12.5px; }
+  .ed-top .tab.on { background: #262b31; color: #e6eaee; }
+  .ed-top .run { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; color: #49d17d; font-weight: 700; font-size: 12.5px; padding-right: 6px; }
+  .ed-top .run i { width: 8px; height: 8px; border-radius: 50%; background: #49d17d; box-shadow: 0 0 0 4px rgba(73, 209, 125, .2); }
+  .code { margin: 0; padding: 16px 20px; font: 13.5px/1.65 var(--mono); white-space: pre; overflow-x: auto; counter-reset: ln; }
+  .code .c { color: #6f7a86; font-style: italic; } .code .k { color: #c792ea; } .code .f { color: #3fc1cc; } .code .n { color: #f6c343; }
+  .serial { border-top: 1px solid #2b3038; background: #111417; padding: 10px 20px 12px; font: 12.5px/1.6 var(--mono); color: #9fe8b5; }
+  .serial .lbl { display: block; color: #6b737c; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+
+  /* Hero: the product render with a soft glow and floating live-reading cards. */
+  .stage { position: relative; }
+  .stage::before { content: ""; position: absolute; inset: -8% -6% -10% -6%; z-index: -1; border-radius: 40px;
+    background: radial-gradient(60% 60% at 60% 45%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 70%); filter: blur(10px); }
+  .stage .shot { border-radius: 20px; box-shadow: 0 2px 6px rgba(0,0,0,.12), 0 30px 60px -20px rgba(0,0,0,.45); }
+  .float { position: absolute; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--panel) 92%, transparent);
+    backdrop-filter: blur(8px); border: 1px solid var(--line); box-shadow: 0 10px 30px -10px rgba(0,0,0,.45); font-size: 13px; white-space: nowrap; animation: bob 6s ease-in-out infinite; }
+  .float b { display: block; font-size: 14px; }
+  .float span { color: var(--muted); font-size: 12px; }
+  .float .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 22%, transparent); flex: none; }
+  .float .ic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--accent-bg); color: var(--accent); flex: none; }
+  .float.f1 { left: -22px; top: 22px; }
+  .float.f2 { right: -18px; top: 38%; animation-delay: -2s; }
+  .float.f3 { left: 8%; bottom: -22px; animation-delay: -4s; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) { .float { animation: none; } }
+  @media (max-width: 960px) { .float.f1 { left: 8px; } .float.f2 { right: 8px; } }
+  @media (max-width: 600px) { .float { display: none; } }
+
+  section.block { padding: 72px 0; }
+  section.alt { background: var(--panel); border-block: 1px solid var(--line); }
+  .head { max-width: 680px; margin-bottom: 40px; }
+  .head h2 { font-size: clamp(28px, 3.4vw, 38px); margin: 10px 0 12px; }
+  .head p { color: var(--muted); font-size: 17px; margin: 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .feature { padding: 22px; }
+  .feature .ic { width: 42px; height: 42px; border-radius: 10px; background: var(--accent-bg); color: var(--accent); display: grid; place-items: center; margin-bottom: 14px; }
+  .feature h3 { font-size: 18px; margin-bottom: 6px; }
+  .feature p { color: var(--muted); margin: 0; font-size: 14.5px; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .split + .split { margin-top: 72px; }
+  .split ul { padding: 0; margin: 18px 0 0; list-style: none; display: grid; gap: 10px; }
+  .split li { display: flex; gap: 10px; color: var(--muted); }
+  .split li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; background: var(--accent-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2313958f' stroke-width='3'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat; }
+  .split h3 { font-size: 26px; margin-top: 8px; }
+  .split p { color: var(--muted); font-size: 16px; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: step; }
+  .step { padding: 22px; position: relative; }
+  .step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 700; margin-bottom: 14px; }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  .boards { display: flex; flex-wrap: wrap; gap: 10px; }
+  .boards span { padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--panel); font-weight: 600; font-size: 14px; }
+
+  .faq { display: grid; gap: 12px; max-width: 820px; }
+  .faq details { padding: 16px 20px; }
+  .faq summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::after { content: "+"; color: var(--accent); font-size: 20px; line-height: 1; }
+  .faq details[open] summary::after { content: "−"; }
+  .faq p { margin: 10px 0 0; color: var(--muted); }
+
+  .final { text-align: center; padding: 80px 0; }
+  .final h2 { font-size: clamp(28px, 3.6vw, 40px); margin-bottom: 12px; }
+  .final p { color: var(--muted); font-size: 17px; margin: 0 0 28px; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: 13px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 960px) {
+    .hero .wrap, .split { grid-template-columns: 1fr; }
+    .grid3 { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) { .grid3, .steps { grid-template-columns: 1fr; } .hero { padding-top: 40px; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg></span>OpenBench</a>
+    <nav class="nav"><a href="#features">Features</a><a href="#how">How it works</a><a href="#boards">Boards</a><a href="#faq">FAQ</a></nav>
+    <div class="right" id="account"><a class="btn" href="/login">Log in</a><a class="btn primary" href="/signup">Sign up</a></div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">3D electronics lab in your browser</span>
+        <h1>Build real circuits. <em>Run real code.</em> See every electron move.</h1>
+        <p class="lead">OpenBench is a realistic 3D workbench for Arduino, ESP32 and Raspberry Pi. Place industry-standard parts, wire them on a breadboard, write C++ or Python, and watch the circuit work — with live current flow, sound and instruments.</p>
+        <div class="cta">
+          <a class="btn primary lg start" href="/app">Start building
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn lg" href="#how">See how it works</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>887</b><span>3D part models</span></div>
+          <div class="stat"><b>5,348</b><span>part numbers</span></div>
+          <div class="stat"><b>238</b><span>boards</span></div>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="shot art" id="heroArt"></div>
+        <div class="float f1" aria-hidden="true"><i class="dot"></i><div><b>Simulation running</b><span>Arduino Uno · sketch.ino</span></div></div>
+        <div class="float f2" aria-hidden="true"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><div><b>LED1 · 12.3 mA</b><span>1.98 V forward</span></div></div>
+        <div class="float f3" aria-hidden="true"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h3M19 12h3M7 7a7 7 0 000 10M17 7a7 7 0 010 10"/></svg></span><div><b id="distChip">HC-SR04 · 18 cm</b><span>live sensor reading</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="features">
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">Everything on one bench</span><h2>A complete electronics lab, without the lab</h2><p>From the first blinking LED to a sensor-driven robot, every step happens on one realistic bench.</p></div>
+      <div class="grid3">
+        <div class="card feature"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg></div><h3>Accurate 3D parts</h3><p>Boards, sensors, displays, motors and ICs modelled like the real ones — pin for pin — in realistic or illustrated style.</p></div>
+        <div class="card feature"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Live circuit simulation</h3><p>A real circuit solver drives LEDs, motors and sensors. Watch current flow through the wires and signals travel on data lines.</p></div>
+        <div class="card feature"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg></div><h3>C++ and Python</h3><p>Arduino C++, MicroPython and Raspberry Pi Python or C++ — generated from your wiring and run in the simulator.</p></div>
+        <div class="card feature"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h3>Bench instruments</h3><p>Multimeter, oscilloscope, function generator and logic analyzer clip onto any pin to measure what is really happening.</p></div>
+        <div class="card feature"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h4v4H7zM15 8h2M15 12h2M7 16h10"/></svg></div><h3>Schematic &amp; PCB data</h3><p>A complete schematic with every pin, footprints, KiCad netlist and bill of materials — ready for PCB design.</p></div>
+        <div class="card feature"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg></div><h3>Sound &amp; live sensors</h3><p>Buzzers, speakers and voice modules play out loud. Change distance, temperature or light while the code runs.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="split">
+        <div class="shot art" id="anatomyArt"></div>
+        <div><span class="eyebrow">Learn by seeing</span><h3>Every part explains itself</h3><p>Switch to the clean illustrated style and turn on callouts: each board shows its USB port, power jack, pins and chips, so beginners learn what every component does.</p>
+          <ul><li>Realistic and illustrated styles, light and dark themes</li><li>Anatomy callouts for every component</li><li>Customisable cutting-mat bench with grid and rulers</li></ul></div>
+      </div>
+      <div class="split">
+        <div><span class="eyebrow">From wiring to working code</span><h3>Code that writes itself</h3><p>Connect a sensor and OpenBench writes the starter sketch for you. Edit it freely, hit Run, and read the Serial Monitor — all without a physical board.</p>
+          <ul><li>Auto-generated, compile-checked starter code</li><li>Libraries for displays, sensors, motors and audio</li><li>Clear errors and circuit checks as you build</li></ul></div>
+        <div class="editor" aria-label="Example: generated Arduino code and the Serial Monitor">
+          <div class="ed-top"><span class="tab on">sketch.ino</span><span class="tab">Serial monitor</span><span class="run"><i></i>Running</span></div>
+          <pre class="code"><span class="c">// Generated from your wiring — edit freely.</span>
+<span class="k">const int</span> TRIG_PIN = <span class="n">9</span>;
+<span class="k">const int</span> ECHO_PIN = <span class="n">10</span>;
+<span class="k">const int</span> LED_PIN  = <span class="n">13</span>;
+
+<span class="k">void</span> <span class="f">setup</span>() {
+  <span class="f">pinMode</span>(TRIG_PIN, OUTPUT);
+  <span class="f">pinMode</span>(ECHO_PIN, INPUT);
+  <span class="f">pinMode</span>(LED_PIN, OUTPUT);
+  Serial.<span class="f">begin</span>(<span class="n">9600</span>);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+  <span class="k">long</span> cm = <span class="f">readDistanceCm</span>();
+  <span class="f">digitalWrite</span>(LED_PIN, cm &lt; <span class="n">20</span> ? HIGH : LOW);
+  Serial.<span class="f">println</span>(cm);
+  <span class="f">delay</span>(<span class="n">200</span>);
+}</pre>
+          <div class="serial"><span class="lbl">Serial · 9600 baud</span><span id="serialLines">distance (cm): 18<br>distance (cm): 17<br>distance (cm): 19</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="how">
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">How it works</span><h2>Four steps from idea to working circuit</h2></div>
+      <div class="steps">
+        <div class="card step"><h3>Place parts</h3><p>Drag boards, sensors and components from the catalog onto the breadboard.</p></div>
+        <div class="card step"><h3>Wire them up</h3><p>Click pin to pin with jumper wires. Circuit checks flag mistakes instantly.</p></div>
+        <div class="card step"><h3>Write the code</h3><p>Start from the generated sketch in C++ or Python and make it your own.</p></div>
+        <div class="card step"><h3>Run &amp; measure</h3><p>Simulate, adjust sensors live, and probe with the multimeter or scope.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="boards">
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">Supported hardware</span><h2>The boards you already know</h2><p>238 microcontroller boards and hundreds of modules, from beginner kits to industrial parts.</p></div>
+      <div class="boards"><span>Arduino Uno R3</span><span>Arduino Nano</span><span>Arduino Mega 2560</span><span>Arduino Leonardo</span><span>UNO R4 Minima / WiFi</span><span>ESP32 DevKit</span><span>ESP8266 NodeMCU</span><span>Raspberry Pi Pico / Pico W</span><span>Raspberry Pi 4</span><span>ESP32-S3</span><span>Wemos D1 mini</span><span>…and many more</span></div>
+    </div>
+  </section>
+
+  <section class="block alt" id="faq">
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">FAQ</span><h2>Questions</h2></div>
+      <div class="faq">
+        <details class="card"><summary>Do I need real hardware?</summary><p>No. Everything — parts, wiring, code and measurements — is simulated. When you are ready, export the sketch and upload it to a real board.</p></details>
+        <details class="card"><summary>Which languages can I use?</summary><p>Arduino C++ on Arduino, ESP32 and Pico boards; MicroPython on the Pico; Python (primary) or C++ on the Raspberry Pi.</p></details>
+        <details class="card"><summary>Are my projects saved?</summary><p>Yes. With an account, every change is saved automatically to your projects, and your profile lists them all.</p></details>
+        <details class="card"><summary>Can I use it for PCB design?</summary><p>The schematic includes every pin, footprints, a KiCad netlist and a BOM, so you can carry a finished circuit into PCB design.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>Your bench is ready.</h2>
+      <p>Create a free account and build your first circuit in minutes.</p>
+      <a class="btn primary lg start" href="/app">Start building</a>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>© <span id="year"></span> OpenBench</span><span>3D electronics bench &amp; circuit simulator</span></div></footer>
+<!--SCRIPT-->
+</body>
+</html>

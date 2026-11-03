@@ -1,0 +1,47 @@
+/* Play area widget (both workspaces) */
+.play-host { position: relative; width: 100%; height: 100%; overflow: hidden; background: #cfd8dc; }
+.play-host:fullscreen { width: 100vw; height: 100vh; }
+#play-area { position: absolute; inset: 0; }
+#play-area[hidden] { display: none; }
+.play-canvas { display: block; width: 100%; height: 100%; outline: none; }
+.play-hud { position: absolute; inset: 0; pointer-events: none; font-family: var(--font); }
+.play-hud > * { pointer-events: auto; }
+.play-bar { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: none; }
+.play-bar > * { pointer-events: auto; }
+.st-viewbox .play-bar { top: 56px; }
+.play-host:fullscreen .play-bar { top: 10px; }
+.play-field, .play-seg, .play-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; border-radius: 9px; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line-2); box-shadow: var(--shadow, 0 6px 20px rgba(0,0,0,.25)); backdrop-filter: blur(8px); color: var(--text); font-size: 12px; font-weight: 600; }
+.play-field { padding: 0 4px 0 10px; }
+.play-field select { height: 26px; border: 0; background: transparent; color: var(--text); font: 600 12.5px var(--font); outline: none; max-width: 170px; }
+.play-field select option { background: var(--panel); }
+.play-seg { padding: 2px; gap: 0; }
+.play-seg button { height: 26px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font: 600 12px var(--font); }
+.play-seg button.on { background: var(--accent-bg); color: var(--accent); }
+.play-seg button:disabled { opacity: .4; }
+.play-btn { padding: 0 10px; cursor: pointer; white-space: nowrap; }
+.play-btn:hover { border-color: var(--accent); }
+.play-btn.on { color: var(--accent); border-color: var(--accent); }
+.play-help, .play-empty { position: absolute; left: 12px; top: 104px; max-width: min(380px, calc(100% - 24px)); padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--panel) 95%, transparent); border: 1px solid var(--line-2); box-shadow: 0 10px 30px rgba(0,0,0,.25); color: var(--text); font-size: 12.5px; line-height: 1.5; }
+.play-host:fullscreen .play-help, .play-host:fullscreen .play-empty { top: 56px; }
+.play-empty { left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; }
+.play-help p, .play-empty p { margin: 6px 0 0; color: var(--muted); }
+.play-tel { position: absolute; right: 12px; bottom: 12px; min-width: 190px; max-width: calc(100% - 24px); padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line-2); box-shadow: 0 10px 30px rgba(0,0,0,.25); font: 12px var(--mono); color: var(--text); }
+.tel-head { display: flex; align-items: center; gap: 8px; font: 700 12.5px var(--font); margin-bottom: 6px; }
+.tel-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+.tel-dot.live { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
+.tel-row { display: flex; justify-content: space-between; gap: 14px; line-height: 19px; }
+.tel-row span { color: var(--muted); }
+.tel-note { margin-top: 6px; color: var(--muted); font-family: var(--font); }
+.play-cam { position: absolute; left: 12px; bottom: 12px; width: 240px; height: 180px; border-radius: 8px; border: 2px solid var(--line-2); background: #000; image-rendering: pixelated; }
+.play-cam[hidden] { display: none; }
+@media (max-width: 900px) { .play-btn span:not(.ico) { display: none; } .play-tel { min-width: 150px; } .play-cam { width: 160px; height: 120px; } }
+/* Robot camera picture-in-picture: the frame sits exactly over the inset the renderer draws (bottom-left). */
+.play-pip { position: absolute; left: 12px; bottom: 12px; width: 256px; height: 192px; border-radius: 6px; box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 10px 30px rgba(0,0,0,.4); pointer-events: none; }
+.play-pip.off { height: 26px; background: color-mix(in srgb, var(--panel) 92%, transparent); }
+.pip-bar { position: absolute; left: 0; right: 0; top: -28px; display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 4px 0 8px; border-radius: 6px; background: color-mix(in srgb, var(--panel) 92%, transparent); color: var(--text); font: 600 11.5px var(--font); pointer-events: auto; }
+.play-pip.off .pip-bar { top: 1px; }
+.pip-bar .sp { flex: 1; }
+.pip-bar button { width: 22px; height: 20px; border: 0; border-radius: 4px; background: transparent; color: var(--text); font-size: 13px; cursor: pointer; }
+.pip-bar button:hover { background: var(--panel-3); }
+.pip-dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.25); }
+.play-pip.off .pip-dot { background: var(--dim); box-shadow: none; }

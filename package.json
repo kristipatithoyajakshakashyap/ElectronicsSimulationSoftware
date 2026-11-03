@@ -1,0 +1,33 @@
+{
+  "name": "openbench",
+  "version": "0.1.0",
+  "description": "3D electronics bench: build, wire and simulate Arduino, ESP32 and Raspberry Pi circuits. Web server with accounts and saved projects (PostgreSQL), or a single offline HTML file.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "db:setup": "node --env-file-if-exists=.env server/db/setup.js",
+    "build": "node build.mjs",
+    "dev": "node build.mjs --watch",
+    "test": "node --test test/*.test.js",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.186.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.186.1",
+    "typescript": "^5.6.3"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cannon-es": "^0.20.0",
+    "express": "^4.21.2",
+    "pg": "^8.13.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three-bvh-csg": "^0.0.18",
+    "three-mesh-bvh": "^0.9.7"
+  }
+}
